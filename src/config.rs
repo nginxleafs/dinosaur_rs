@@ -21,8 +21,8 @@ impl Plugin for ConfigPlugin {
         let max_x = width / 2. - 200.;
         let min_x = -max_x;
         app.insert_resource(DinoPos {
-            x: 0,
-            y: 0,
+            x: 0.,
+            y: 0.,
             max_x: max_x,
             min_x: min_x,
         });
