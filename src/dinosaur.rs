@@ -1,0 +1,82 @@
+use bevy::prelude::*;
+
+use crate::app::GameState;
+
+#[derive(Component)]
+pub struct Dinosaur {
+    frames: [Handle<Image>; 2],
+    current_frame: usize,
+    timer: Timer,
+}
+
+#[derive(Component)]
+struct VerticalVelocity(f32);
+
+pub struct DinosaurPlugin;
+
+impl Plugin for DinosaurPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Startup, spawn_dinosaur);
+        app.add_systems(
+            Update,
+            (animate_dinosaur, apply_gravity, handle_jump_input)
+                .chain()
+                .run_if(in_state(GameState::Playing)),
+        );
+    }
+}
+
+pub fn spawn_dinosaur(mut commands: Commands, assets: Res<AssetServer>) {
+    let frames = [
+        assets.load("dinosaur-walk1.png"),
+        assets.load("dinosaur-walk2.png"),
+    ];
+    commands.spawn((
+        Sprite::from_image(frames[0].clone()),
+        VerticalVelocity { 0: 0. },
+        Transform::default(),
+        Dinosaur {
+            frames,
+            current_frame: 0,
+            timer: Timer::from_seconds(0.12, TimerMode::Repeating),
+        },
+    ));
+}
+
+pub fn animate_dinosaur(time: Res<Time>, mut dinosaurs: Query<(&mut Dinosaur, &mut Sprite)>) {
+    for (mut dinosaur, mut sprite) in &mut dinosaurs {
+        dinosaur.timer.tick(time.delta());
+
+        if dinosaur.timer.just_finished() {
+            dinosaur.current_frame = (dinosaur.current_frame + 1) % 2;
+            sprite.image = dinosaur.frames[dinosaur.current_frame].clone();
+        }
+    }
+}
+
+fn handle_jump_input(
+    keyboard: Res<ButtonInput<KeyCode>>,
+    mut dinosaurs: Query<(&mut VerticalVelocity, &Transform), With<Dinosaur>>,
+) {
+    for (mut velocity, transform) in &mut dinosaurs {
+        let on_ground = transform.translation.y <= 0.0;
+
+        if on_ground && keyboard.just_pressed(KeyCode::Space) {
+            velocity.0 = 900.0;
+        }
+    }
+}
+
+fn apply_gravity(
+    time: Res<Time>,
+    mut dinosaurs: Query<(&mut Transform, &mut VerticalVelocity), With<Dinosaur>>,
+) {
+    for (mut transform, mut velocity) in &mut dinosaurs {
+        velocity.0 -= 2500. * time.delta_secs();
+        transform.translation.y += velocity.0 * time.delta_secs();
+        if transform.translation.y <= 0.0 {
+            transform.translation.y = 0.0;
+            velocity.0 = 0.0;
+        }
+    }
+}

@@ -1,35 +1,33 @@
-use bevy::prelude::*;
-
 use crate::camera::CameraPlugin;
-use crate::dino::DinoPlugin;
-use crate::ground::GroundPlugin;
-use crate::models::ModelsPlugin;
-use crate::overlay::OverlayPlugin;
-use crate::step::StepPlugin;
-use crate::window::GameWindowPlugin;
-use crate::config::ConfigPlugin;
+use crate::dinosaur::DinosaurPlugin;
+use crate::hitbox::HitboxPlugin;
+use crate::obstacle::ObstaclePlugin;
+use crate::restart::RestartPlugin;
+use bevy::prelude::*;
 
 pub struct Game {
     app: App,
 }
 
+#[derive(States, Default, Debug, Clone, Eq, PartialEq, Hash)]
+pub enum GameState {
+    #[default]
+    Playing,
+    GameOver,
+}
+
 impl Game {
     pub fn init() -> Self {
         let mut game = Game { app: App::new() };
-
-        game.app
-            .insert_resource(ClearColor(Color::linear_rgb(1.0, 1.0, 1.0)))
-            .add_plugins(ConfigPlugin)
-            .add_plugins((
-                GameWindowPlugin,
-                DinoPlugin,
-                ModelsPlugin,
-                OverlayPlugin,
-                GroundPlugin,
-                CameraPlugin,
-                StepPlugin,
-            ));
-
+        game.app.add_plugins((
+            DefaultPlugins,
+            DinosaurPlugin,
+            CameraPlugin,
+            ObstaclePlugin,
+            HitboxPlugin,
+            RestartPlugin,
+        ));
+        game.app.init_state::<GameState>();
         game
     }
 

@@ -1,13 +1,9 @@
 mod app;
 mod camera;
-mod config;
-mod dino;
-mod ground;
-mod models;
-mod obstacles;
-mod overlay;
-mod step;
-mod window;
+mod dinosaur;
+mod hitbox;
+mod obstacle;
+mod restart;
 
 use crate::app::Game;
 
