@@ -3,6 +3,8 @@ use crate::dinosaur::Dinosaur;
 use crate::obstacle::Obstacle;
 use bevy::prelude::*;
 
+const HITBOX_OFFSET: u32 = 5;
+
 #[derive(Component)]
 pub struct Hitbox {
     pub size: Vec2,
@@ -34,7 +36,10 @@ fn add_obstacle_hitboxes(
         let Some(image) = images.get(&sprite.image) else {
             continue;
         };
-        let size = Vec2::new(image.width() as f32, image.height() as f32);
+        let size = Vec2::new(
+            (image.width() - HITBOX_OFFSET) as f32,
+            (image.height() - HITBOX_OFFSET) as f32,
+        );
         commands.entity(entity).insert(Hitbox { size: size });
     }
 }
@@ -48,20 +53,23 @@ fn add_dinosaur_hitbox(
         let Some(image) = images.get(&sprite.image) else {
             continue;
         };
-        let size = Vec2::new(image.width() as f32, image.height() as f32);
+        let size = Vec2::new(
+            (image.width() - HITBOX_OFFSET) as f32,
+            (image.height() - HITBOX_OFFSET) as f32,
+        );
         commands.entity(entity).insert(Hitbox { size: size });
     }
 }
 
 fn check_for_collide(
-    dinosaur: Single<(&Transform, &Hitbox), With<Dinosaur>>,
-    obstacles: Query<(&Transform, &Hitbox), With<Obstacle>>,
+    dinosaur_hitbox: Single<(&Transform, &Hitbox), With<Dinosaur>>,
+    obstacles_hitbox: Query<(&Transform, &Hitbox), With<Obstacle>>,
     mut dinosaur_sprite: Single<&mut Sprite, With<Dinosaur>>,
-    asset: Res<AssetServer>,
+    dinosaur: Single<&mut Dinosaur>,
     mut game_state: ResMut<NextState<GameState>>,
 ) {
-    if is_collide(dinosaur, obstacles) {
-        dinosaur_sprite.image = asset.load("dinosaur-defeat.png");
+    if is_collide(dinosaur_hitbox, obstacles_hitbox) {
+        dinosaur_sprite.image = dinosaur.defeat_frame.clone();
         game_state.set(GameState::GameOver);
     }
 }

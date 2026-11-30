@@ -5,6 +5,7 @@ use crate::app::GameState;
 #[derive(Component)]
 pub struct Dinosaur {
     frames: [Handle<Image>; 2],
+    pub defeat_frame: Handle<Image>,
     current_frame: usize,
     timer: Timer,
 }
@@ -26,17 +27,17 @@ impl Plugin for DinosaurPlugin {
     }
 }
 
-pub fn spawn_dinosaur(mut commands: Commands, assets: Res<AssetServer>) {
-    let frames = [
-        assets.load("dinosaur-walk1.png"),
-        assets.load("dinosaur-walk2.png"),
-    ];
+pub fn spawn_dinosaur(mut commands: Commands, asset: Res<AssetServer>) {
     commands.spawn((
-        Sprite::from_image(frames[0].clone()),
+        Sprite::from_image(asset.load("dinosaur-walk1.png")),
         VerticalVelocity { 0: 0. },
         Transform::default(),
         Dinosaur {
-            frames,
+            frames: [
+                asset.load("dinosaur-walk1.png"),
+                asset.load("dinosaur-walk2.png"),
+            ],
+            defeat_frame: asset.load("dinosaur-defeat.png"),
             current_frame: 0,
             timer: Timer::from_seconds(0.12, TimerMode::Repeating),
         },

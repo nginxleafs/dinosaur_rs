@@ -1,14 +1,18 @@
 use bevy::prelude::*;
 use rand::RngExt;
 
-use crate::app::GameState;
+use crate::{app::GameState, config::GAME_WIDTH};
 
 pub struct ObstaclePlugin;
 
-const OBSTACLE_SPEED: f32 = 700.0;
-const SPAWN_X: f32 = 1000.0;
-const DESPAWN_X: f32 = -1000.0;
+pub const OBSTACLE_SPEED_DEFAULT: f32 = 700.0;
+const OBSTACLES_SPEED_INCREASING_SPEED: f32 = 5.;
+const SPAWN_X: f32 = GAME_WIDTH / 2. + 100.;
+const DESPAWN_X: f32 = GAME_WIDTH / -2. - 100.;
 const SPAWN_Y: f32 = 0.0;
+
+#[derive(Resource)]
+pub struct ObstaclesSpeed(pub f32);
 
 #[derive(Component)]
 pub struct Obstacle;
@@ -24,7 +28,7 @@ impl Plugin for ObstaclePlugin {
         app.add_systems(Startup, setup_obstacle_control);
         app.add_systems(
             Update,
-            (update_obstacle_pos, check_and_spawn)
+            (update_obstacle_pos, check_and_spawn, update_obstacles_speed)
                 .chain()
                 .run_if(in_state(GameState::Playing)),
         );
@@ -44,16 +48,18 @@ fn setup_obstacle_control(mut commands: Commands, asset: Res<AssetServer>) {
         2.0,
         TimerMode::Once,
     )));
+    commands.insert_resource(ObstaclesSpeed(OBSTACLE_SPEED_DEFAULT));
 }
 
 fn update_obstacle_pos(
     mut commands: Commands,
     obstacles: Query<(Entity, &mut Transform), With<Obstacle>>,
     time: Res<Time>,
+    obstacles_speed: Single<&mut ObstaclesSpeed>,
 ) {
     for (entity, mut transform) in obstacles {
         if transform.translation.x >= DESPAWN_X {
-            transform.translation.x -= OBSTACLE_SPEED * time.delta_secs();
+            transform.translation.x -= obstacles_speed.0 * time.delta_secs();
         } else {
             commands.entity(entity).despawn();
         }
@@ -77,4 +83,8 @@ fn check_and_spawn(
         Obstacle,
     ));
     timer.0 = Timer::from_seconds(rand::rng().random_range(1.0..3.0), TimerMode::Once)
+}
+
+fn update_obstacles_speed(mut speed: Single<&mut ObstaclesSpeed>, time: Res<Time>) {
+    speed.0 += OBSTACLES_SPEED_INCREASING_SPEED * time.delta_secs();
 }

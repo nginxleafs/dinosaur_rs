@@ -3,6 +3,8 @@ use crate::dinosaur::DinosaurPlugin;
 use crate::hitbox::HitboxPlugin;
 use crate::obstacle::ObstaclePlugin;
 use crate::restart::RestartPlugin;
+use crate::score::ScorePlugin;
+use crate::window::window_settings;
 use bevy::prelude::*;
 
 pub struct Game {
@@ -20,12 +22,13 @@ impl Game {
     pub fn init() -> Self {
         let mut game = Game { app: App::new() };
         game.app.add_plugins((
-            DefaultPlugins,
+            DefaultPlugins.set(window_settings()),
             DinosaurPlugin,
             CameraPlugin,
             ObstaclePlugin,
             HitboxPlugin,
             RestartPlugin,
+            ScorePlugin,
         ));
         game.app.init_state::<GameState>();
         game

@@ -1,6 +1,11 @@
 use bevy::prelude::*;
 
-use crate::{app::GameState, dinosaur::Dinosaur, obstacle::Obstacle};
+use crate::{
+    app::GameState,
+    dinosaur::Dinosaur,
+    obstacle::{OBSTACLE_SPEED_DEFAULT, Obstacle, ObstaclesSpeed},
+    score::Score,
+};
 
 pub struct RestartPlugin;
 
@@ -16,6 +21,8 @@ fn restart_game(
     mut dinosaur: Single<&mut Transform, With<Dinosaur>>,
     obstacles: Query<Entity, With<Obstacle>>,
     mut game_state: ResMut<NextState<GameState>>,
+    mut score: Single<&mut Score>,
+    mut obstacles_speed: ResMut<ObstaclesSpeed>,
 ) {
     if keyboard.just_pressed(KeyCode::Enter) {
         dinosaur.translation.x = 0.;
@@ -24,5 +31,7 @@ fn restart_game(
             commands.entity(entity).despawn();
         }
         game_state.set(GameState::Playing);
+        score.0 = 0.;
+        obstacles_speed.0 = OBSTACLE_SPEED_DEFAULT;
     }
 }
