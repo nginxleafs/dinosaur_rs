@@ -1,4 +1,4 @@
-use bevy::prelude::{Window, WindowPlugin, default};
+use bevy::prelude::*;
 
 use crate::config::{GAME_HEIGHT, GAME_WIDTH};
 
