@@ -1,6 +1,6 @@
 use bevy::{color::palettes::css::BLACK, prelude::*};
 
-use crate::app::GameState;
+use crate::{app::GameState, sounds::GameSounds};
 
 const SCORE_SPEED: f32 = 120.;
 
@@ -39,7 +39,12 @@ fn update_score(
     mut score_text: Single<&mut Text, With<Score>>,
     mut score: Single<&mut Score>,
     time: Res<Time>,
+    mut commands: Commands,
+    sounds: Res<GameSounds>,
 ) {
     score_text.0 = format!("Score: {}", score.0);
     score.0 += (SCORE_SPEED * time.delta_secs()).round();
+    if score.0 % 1000. == 0. && score.0 > 0. {
+        commands.spawn(sounds.point.clone());
+    }
 }

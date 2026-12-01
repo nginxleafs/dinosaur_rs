@@ -1,6 +1,7 @@
 use crate::app::GameState;
 use crate::dinosaur::Dinosaur;
 use crate::obstacle::Obstacle;
+use crate::sounds::GameSounds;
 use bevy::prelude::*;
 
 const HITBOX_OFFSET: u32 = 5;
@@ -67,10 +68,13 @@ fn check_for_collide(
     mut dinosaur_sprite: Single<&mut Sprite, With<Dinosaur>>,
     dinosaur: Single<&mut Dinosaur>,
     mut game_state: ResMut<NextState<GameState>>,
+    mut commands: Commands,
+    sounds: Res<GameSounds>,
 ) {
     if is_collide(dinosaur_hitbox, obstacles_hitbox) {
         dinosaur_sprite.image = dinosaur.defeat_frame.clone();
         game_state.set(GameState::GameOver);
+        commands.spawn(sounds.die.clone());
     }
 }
 fn is_collide(

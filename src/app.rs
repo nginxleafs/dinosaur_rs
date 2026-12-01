@@ -1,9 +1,11 @@
 use crate::camera::CameraPlugin;
 use crate::dinosaur::DinosaurPlugin;
+use crate::ground::GroundPlugin;
 use crate::hitbox::HitboxPlugin;
 use crate::obstacle::ObstaclePlugin;
 use crate::restart::RestartPlugin;
 use crate::score::ScorePlugin;
+use crate::sounds::SoundsPlugin;
 use crate::window::window_settings;
 use bevy::prelude::*;
 
@@ -29,6 +31,8 @@ impl Game {
             HitboxPlugin,
             RestartPlugin,
             ScorePlugin,
+            SoundsPlugin,
+            GroundPlugin,
         ));
         game.app.init_state::<GameState>();
         game

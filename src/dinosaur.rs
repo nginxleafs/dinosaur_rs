@@ -1,11 +1,12 @@
 use bevy::prelude::*;
 
-use crate::app::GameState;
+use crate::{app::GameState, sounds::GameSounds};
 
 #[derive(Component)]
 pub struct Dinosaur {
     frames: [Handle<Image>; 2],
     pub defeat_frame: Handle<Image>,
+    static_frame: Handle<Image>,
     current_frame: usize,
     timer: Timer,
 }
@@ -38,17 +39,22 @@ pub fn spawn_dinosaur(mut commands: Commands, asset: Res<AssetServer>) {
                 asset.load("dinosaur-walk2.png"),
             ],
             defeat_frame: asset.load("dinosaur-defeat.png"),
+            static_frame: asset.load("dinosaur-static.png"),
             current_frame: 0,
             timer: Timer::from_seconds(0.12, TimerMode::Repeating),
         },
     ));
 }
 
-pub fn animate_dinosaur(time: Res<Time>, mut dinosaurs: Query<(&mut Dinosaur, &mut Sprite)>) {
+pub fn animate_dinosaur(
+    time: Res<Time>,
+    mut dinosaurs: Query<(&mut Dinosaur, &mut Sprite)>,
+    dino_trans: Single<&Transform, With<Dinosaur>>,
+) {
     for (mut dinosaur, mut sprite) in &mut dinosaurs {
         dinosaur.timer.tick(time.delta());
 
-        if dinosaur.timer.just_finished() {
+        if dinosaur.timer.just_finished() && dino_trans.translation.y == 0. {
             dinosaur.current_frame = (dinosaur.current_frame + 1) % 2;
             sprite.image = dinosaur.frames[dinosaur.current_frame].clone();
         }
@@ -57,13 +63,17 @@ pub fn animate_dinosaur(time: Res<Time>, mut dinosaurs: Query<(&mut Dinosaur, &m
 
 fn handle_jump_input(
     keyboard: Res<ButtonInput<KeyCode>>,
-    mut dinosaurs: Query<(&mut VerticalVelocity, &Transform), With<Dinosaur>>,
+    mut dinosaurs: Query<(&mut VerticalVelocity, &Transform, &mut Sprite, &Dinosaur)>,
+    sounds: Res<GameSounds>,
+    mut commands: Commands,
 ) {
-    for (mut velocity, transform) in &mut dinosaurs {
+    for (mut velocity, transform, mut sprite, dinosaur) in &mut dinosaurs {
         let on_ground = transform.translation.y <= 0.0;
 
         if on_ground && keyboard.just_pressed(KeyCode::Space) {
             velocity.0 = 900.0;
+            commands.spawn(sounds.jump.clone());
+            sprite.image = dinosaur.static_frame.clone();
         }
     }
 }
