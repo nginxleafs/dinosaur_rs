@@ -1,15 +1,14 @@
 use bevy::prelude::*;
 use rand::RngExt;
 
-use crate::{app::GameState, config::GAME_WIDTH};
+use crate::app::GameState;
 
 pub struct ObstaclePlugin;
 
-pub const OBSTACLE_SPEED_DEFAULT: f32 = 700.0;
-const OBSTACLES_SPEED_INCREASING_SPEED: f32 = 5.;
-const SPAWN_X: f32 = GAME_WIDTH / 2. + 100.;
-const DESPAWN_X: f32 = GAME_WIDTH / -2. - 100.;
-const SPAWN_Y: f32 = 0.0;
+use crate::config::{GAME_WIDTH, OBSTACLE_SPEED_DEFAULT, OBSTACLES_SPEED_INCREASING_SPEED};
+
+pub const SPAWN_X: f32 = GAME_WIDTH / 2. + 100.;
+pub const DESPAWN_X: f32 = GAME_WIDTH / -2. - 100.;
 
 #[derive(Resource)]
 pub struct ObstaclesSpeed(pub f32);
@@ -68,18 +67,23 @@ fn update_obstacle_pos(
 
 fn check_and_spawn(
     mut commands: Commands,
-    models: ResMut<ObstacleModels>,
+    models: Res<ObstacleModels>,
     mut timer: ResMut<ObstacleSpawnTimer>,
     time: Res<Time>,
+    images: Res<Assets<Image>>,
 ) {
     timer.0.tick(time.delta());
     if !timer.0.just_finished() {
         return;
     }
     let index = rand::rng().random_range(0..models.0.len());
+    let Some(model) = images.get(&models.0[index]) else {
+        return;
+    };
+    let spawn_y = ((model.height() as i32 - 90) / 2) as f32;
     commands.spawn((
         Sprite::from(models.0[index].clone()),
-        Transform::from_xyz(SPAWN_X, SPAWN_Y, 0.),
+        Transform::from_xyz(SPAWN_X, spawn_y, 0.),
         Obstacle,
     ));
     timer.0 = Timer::from_seconds(rand::rng().random_range(1.0..3.0), TimerMode::Once)

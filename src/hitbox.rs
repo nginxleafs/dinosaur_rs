@@ -4,7 +4,7 @@ use crate::obstacle::Obstacle;
 use crate::sounds::GameSounds;
 use bevy::prelude::*;
 
-const HITBOX_OFFSET: u32 = 5;
+use crate::config::HITBOX_OFFSET;
 
 #[derive(Component)]
 pub struct Hitbox {
@@ -41,7 +41,7 @@ fn add_obstacle_hitboxes(
             (image.width() - HITBOX_OFFSET) as f32,
             (image.height() - HITBOX_OFFSET) as f32,
         );
-        commands.entity(entity).insert(Hitbox { size: size });
+        commands.entity(entity).insert(Hitbox { size });
     }
 }
 
@@ -58,7 +58,7 @@ fn add_dinosaur_hitbox(
             (image.width() - HITBOX_OFFSET) as f32,
             (image.height() - HITBOX_OFFSET) as f32,
         );
-        commands.entity(entity).insert(Hitbox { size: size });
+        commands.entity(entity).insert(Hitbox { size });
     }
 }
 

@@ -31,7 +31,7 @@ impl Plugin for DinosaurPlugin {
 pub fn spawn_dinosaur(mut commands: Commands, asset: Res<AssetServer>) {
     commands.spawn((
         Sprite::from_image(asset.load("dinosaur-walk1.png")),
-        VerticalVelocity { 0: 0. },
+        VerticalVelocity(0.),
         Transform::default(),
         Dinosaur {
             frames: [

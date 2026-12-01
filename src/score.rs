@@ -1,8 +1,6 @@
 use bevy::{color::palettes::css::BLACK, prelude::*};
 
-use crate::{app::GameState, sounds::GameSounds};
-
-const SCORE_SPEED: f32 = 120.;
+use crate::{app::GameState, config::SCORE_SPEED, sounds::GameSounds};
 
 #[derive(Component)]
 pub struct Score(pub f32);
@@ -20,10 +18,7 @@ fn setup_score(mut commands: Commands, asset: Res<AssetServer>) {
     let font: FontSource = asset.load("fonts/FiraSans-Bold.ttf").into();
     commands.spawn((
         Text::new("Score: 0"),
-        TextFont {
-            font: font,
-            ..default()
-        },
+        TextFont { font, ..default() },
         Node {
             position_type: PositionType::Absolute,
             top: px(5.),

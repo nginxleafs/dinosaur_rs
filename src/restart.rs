@@ -2,8 +2,9 @@ use bevy::prelude::*;
 
 use crate::{
     app::GameState,
+    config::OBSTACLE_SPEED_DEFAULT,
     dinosaur::Dinosaur,
-    obstacle::{OBSTACLE_SPEED_DEFAULT, Obstacle, ObstaclesSpeed},
+    obstacle::{Obstacle, ObstaclesSpeed},
     score::Score,
 };
 
