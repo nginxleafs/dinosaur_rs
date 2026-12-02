@@ -80,12 +80,15 @@ fn check_and_spawn(
     let Some(model) = images.get(&models.0[index]) else {
         return;
     };
+    // Need to place them equally, independent from their model height.
     let spawn_y = ((model.height() as i32 - 90) / 2) as f32;
+
     commands.spawn((
         Sprite::from(models.0[index].clone()),
         Transform::from_xyz(SPAWN_X, spawn_y, 0.),
         Obstacle,
     ));
+
     timer.0 = Timer::from_seconds(rand::rng().random_range(1.0..3.0), TimerMode::Once)
 }
 
