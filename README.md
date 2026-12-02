@@ -33,10 +33,11 @@
 
 <details>
 <summary>Screenshots</summary>
+  
 ![Game](docs/showcase1.png)
 ![Game](docs/showcase2.png)
+  
 </details>
----
 
 ## About bevy
   Bevy is a modern game engine built around the Entity Component System (ECS) architecture. This approach makes game logic modular and simplifies the development of gameplay systems. 
